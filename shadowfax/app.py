@@ -1,10 +1,12 @@
 import csv
+import math
+import os
 from pathlib import Path
 from flask import Flask, jsonify, request
-import math
 
 app = Flask(__name__)
-CSV_PATH = Path(__file__).parent / "p4_pincodes.csv"
+# PINCODE_CSV is optional; tests use it to point at their own small CSV.
+CSV_PATH = Path(os.environ.get("PINCODE_CSV", Path(__file__).parent / "p4_pincodes.csv"))
 
 
 def load_data():
@@ -50,7 +52,7 @@ def index():
 @app.get("/serviceability")
 def serviceability():
     pin = (request.args.get("pincode") or "").strip()
-    if not (pin.isdigit() and len(pin) == 6):
+    if not (pin.isascii() and pin.isdigit() and len(pin) == 6):
         return jsonify(error="pincode must be exactly 6 digits"), 400
 
     amt_raw = request.args.get("cod_amount")
