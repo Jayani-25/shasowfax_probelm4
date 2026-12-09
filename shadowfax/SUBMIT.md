@@ -16,10 +16,10 @@ Then open: http://127.0.0.1:5000/serviceability?pincode=560067&cod_amount=1200
 - `cod_amount` is optional; if omitted, only serviceability is evaluated and `cod_allowed` is `null`. `cod_amount=0` means prepaid, so COD is false.
 
 ## One thing the AI got wrong and how I caught it
-(Fill in with your real example, e.g. the AI read pincode as an int, or let COD pass when serviceable was N. Caught by testing 560999.)
+The AI initially suggested converting cod_amount directly to a float without checking whether the value was finite. I reviewed the validation logic and realized that Python accepts values like NaN and Infinity as valid floats. These values could bypass normal amount comparisons and lead to incorrect COD decisions.
 
 ## One bug I hit and how I fixed it
-(Fill in with your real bug.)
+I found a bug where NaN and Infinity could be accepted as COD amounts. I fixed it by using Python's math.isfinite() function to reject non-finite values before performing the COD limit validation. This ensures that only valid, finite numeric amounts are processed.
 
 ## What I would do with more time
 Add automated tests, hot-reload the CSV without restart, log rejected lookups, and deploy it so the panel gets a public URL.
