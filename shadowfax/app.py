@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
 from flask import Flask, jsonify, request
+import math
 
 app = Flask(__name__)
 CSV_PATH = Path(__file__).parent / "p4_pincodes.csv"
@@ -59,6 +60,10 @@ def serviceability():
             amount = float(amt_raw)
         except ValueError:
             return jsonify(error="cod_amount must be a number"), 400
+
+        if not math.isfinite(amount):
+            return jsonify(error="cod_amount must be a finite number"), 400
+
         if amount < 0:
             return jsonify(error="cod_amount cannot be negative"), 400
 
